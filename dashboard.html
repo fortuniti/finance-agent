@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Расходы по карте — июнь–ноябрь 2026</title>
+<style>
+  :root {
+    --bg:#F6F7F9; --card:#FFFFFF; --text:#1D2330; --muted:#5A6376; --grid:#E3E6EC;
+    --accent:#4E79A7; --accent2:#A9BFD6; --bad:#C0392B; --good:#1B7F5C; --income:#1B7F5C;
+    --badbg:rgba(192,57,43,.10); --field:#FFFFFF; --shadow:0 1px 3px rgba(0,0,0,.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg:#14171D; --card:#1D222B; --text:#E8EBF1; --muted:#9AA3B5; --grid:#2E3542;
+      --accent:#7FA6D1; --accent2:#4A5D75; --bad:#FF7B6B; --good:#4FD1A1; --income:#4FD1A1;
+      --badbg:rgba(255,123,107,.14); --field:#14171D; --shadow:0 1px 3px rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg:#14171D; --card:#1D222B; --text:#E8EBF1; --muted:#9AA3B5; --grid:#2E3542;
+    --accent:#7FA6D1; --accent2:#4A5D75; --bad:#FF7B6B; --good:#4FD1A1; --income:#4FD1A1;
+    --badbg:rgba(255,123,107,.14); --field:#14171D; --shadow:0 1px 3px rgba(0,0,0,.4);
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+         background:var(--bg); color:var(--text); }
+  main { max-width:1200px; margin:0 auto; padding:20px 16px 48px; display:flex; flex-direction:column; gap:16px; }
+  h1 { font-size:22px; margin:0; }
+  .badge { display:inline-block; font-size:12px; color:var(--muted); border:1px solid var(--grid); border-radius:99px; padding:2px 10px; }
+  header { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; }
+  header .sp { flex:1; }
+  .hint { color:var(--muted); font-size:12px; }
+  button, select, input { font:inherit; color:var(--text); }
+  button { background:var(--card); border:1px solid var(--grid); border-radius:8px; padding:6px 12px; cursor:pointer; }
+  button:hover { border-color:var(--accent); }
+  button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  select, input[type=search], input[type=number] { background:var(--field); border:1px solid var(--grid); border-radius:8px; padding:6px 8px; }
+  input[type=number] { width:88px; text-align:right; font-variant-numeric:tabular-nums; }
+  .two { display:grid; gap:16px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .kpis { display:grid; gap:16px; grid-template-columns:repeat(4,minmax(0,1fr)); }
+  @media (max-width:800px){ .two{grid-template-columns:1fr;} .kpis{grid-template-columns:repeat(2,minmax(0,1fr));} }
+  .card { background:var(--card); border-radius:12px; padding:16px 18px; box-shadow:var(--shadow); min-width:0; }
+  .card h2 { font-size:15px; margin:0 0 12px; }
+  .kpi .v { font-size:24px; font-weight:650; font-variant-numeric:tabular-nums; }
+  .kpi .l { color:var(--muted); font-size:12px; }
+  details.filters summary { display:none; cursor:pointer; font-weight:600; }
+  .fbar { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:end; }
+  .fbar label { display:flex; flex-direction:column; gap:2px; font-size:12px; color:var(--muted); }
+  .fbar label select, .fbar label input { color:var(--text); font-size:14px; }
+  #rangeBox { display:none; gap:10px; }
+  #rangeBox.on { display:flex; }
+  @media (max-width:800px){ details.filters summary { display:block; } details.filters:not([open]) .fbar { display:none; }
+    details.filters[open] .fbar { margin-top:12px; } }
+  .budget-head { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 16px; align-items:flex-end; }
+  .budget-head label { font-size:12px; color:var(--muted); display:flex; align-items:center; gap:8px; }
+  .bnum { font-size:24px; font-weight:650; font-variant-numeric:tabular-nums; }
+  .bar { height:18px; border-radius:6px; background:var(--grid); overflow:hidden; margin:10px 0 6px; }
+  .bar > div { height:100%; border-radius:6px; background:var(--accent); }
+  .bar.over > div { background:var(--bad); }
+  .warn { color:var(--bad); font-size:12px; margin-top:6px; }
+  .up { color:var(--bad); } .down { color:var(--good); }
+  .row { display:grid; grid-template-columns:minmax(0,150px) 1fr 108px; gap:6px 10px; align-items:center; padding:5px 8px; border-radius:8px; }
+  .row.bad { background:var(--badbg); }
+  .row .name { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .row .sub { grid-column:1 / -1; display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12px; color:var(--muted); }
+  .track { height:14px; }
+  .fill { height:100%; border-radius:4px; }
+  .num { text-align:right; font-variant-numeric:tabular-nums; }
+  .num small, small { color:var(--muted); }
+  .limfield { display:inline-flex; align-items:center; gap:6px; }
+  .limfield input { width:76px; padding:3px 6px; font-size:13px; }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; }
+  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  th,td { padding:7px 6px; text-align:left; border-bottom:1px solid var(--grid); vertical-align:top; }
+  th { color:var(--muted); font-weight:500; font-size:12px; }
+  td.r, th.r { text-align:right; }
+  .scroll { overflow-x:auto; }
+  .grid-lim td, .grid-lim th { text-align:right; white-space:nowrap; }
+  .grid-lim td:first-child, .grid-lim th:first-child { text-align:left; position:sticky; left:0; background:var(--card); }
+  .grid-lim td.bad { background:var(--badbg); color:var(--bad); font-weight:600; }
+  .grid-lim td .ex { display:block; font-size:12px; }
+  .grid-lim td .lm { display:block; font-size:11px; font-weight:400; color:var(--muted); }
+  .surge { cursor:help; margin-left:3px; }
+  @media (max-width:800px){ .row { grid-template-columns:1fr auto; grid-template-areas:"n v" "t t" "s s"; }
+    .row .name { grid-area:n; } .row .track { grid-area:t; } .row .num { grid-area:v; } .row .sub { grid-area:s; } }
+  .cmp { display:grid; grid-template-columns:minmax(0,150px) 1fr minmax(0,200px); gap:10px; align-items:center; margin:9px 0; }
+  .cmp .bars div { height:9px; border-radius:3px; margin:2px 0; }
+  @media (max-width:800px){ .cmp { grid-template-columns:1fr; gap:2px; } .cmp .num { text-align:left; } }
+  .legend { display:flex; gap:16px; color:var(--muted); font-size:12px; margin-bottom:8px; }
+  .empty { color:var(--muted); padding:8px 0; }
+  .an { display:grid; grid-template-columns:auto 1fr auto; gap:2px 12px; padding:8px 0; border-bottom:1px solid var(--grid); }
+  .an:last-child { border-bottom:0; }
+  .an .why { grid-column:1 / -1; color:var(--muted); font-size:12px; }
+  svg text { fill:var(--muted); font-size:11px; }
+  svg .val { fill:var(--text); font-weight:600; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Расходы по карте</h1>
+    <span class="badge">данные выдуманные</span>
+    <span class="sp"></span>
+    <button id="themeBtn" type="button"></button>
+    <button id="resetSettings" type="button">Сбросить настройки</button>
+    <span class="hint">Настройки хранятся в этом браузере для этого файла; в другой папке или браузере будут значения по умолчанию.</span>
+  </header>
+
+  <details class="filters card" id="filters">
+    <summary>Фильтры</summary>
+    <div class="fbar">
+      <label>Период
+        <select id="period"></select></label>
+      <span id="rangeBox"><label>С<select id="from"></select></label><label>По<select id="to"></select></label></span>
+      <label>Категория <select id="cat"></select></label>
+      <label>Магазин <input type="search" id="q" placeholder="Название магазина"></label>
+      <button id="resetFilters" type="button">Сбросить фильтры</button>
+    </div>
+  </details>
+
+  <div class="kpis" id="kpis"></div>
+
+  <section class="card" id="budgetCard"></section>
+
+  <div class="two">
+    <section class="card"><h2>Траты по категориям</h2><div id="cats"></div></section>
+    <section class="card"><h2>Динамика по месяцам</h2><div class="legend">
+      <span><span class="dot" style="background:var(--accent)"></span>Расходы</span>
+      <span><span class="dot" style="background:var(--income)"></span>Доходы (значение под месяцем)</span></div>
+      <div id="months"></div></section>
+  </div>
+
+  <section class="card"><h2>Лимиты по месяцам</h2>
+    <div class="hint" style="margin-bottom:8px">Красный — лимит превышен. ▲ — резкий рост: расход ≥ в 1,5 раза выше среднего по остальным месяцам и больше него на 100 PLN и более.</div>
+    <div class="scroll" id="limgrid"></div></section>
+
+  <div class="two">
+    <section class="card"><h2>Аномалии</h2><div id="anom"></div></section>
+    <section class="card"><h2>Топ-10 расходов</h2><div id="top"></div></section>
+  </div>
+
+  <section class="card"><h2 id="cmpTitle">Сравнение двух последних месяцев</h2>
+    <div class="legend" id="cmpLegend"></div><div id="cmp"></div></section>
+</main>
+
+<script>
+const DATA = [{"d": "2026-06-01", "a": -18.41, "m": "Taksówka Miejska Go", "c": "Транспорт"}, {"d": "2026-06-02", "a": -32.14, "m": "Karta Miejska doładowanie", "c": "Транспорт"}, {"d": "2026-06-03", "a": -1900.0, "m": "Wynajem mieszkania Dom-Rent sp. z o.o.", "c": "Жильё"}, {"d": "2026-06-05", "a": -38.23, "m": "Kawiarnia Ziarno", "c": "Кафе и рестораны"}, {"d": "2026-06-07", "a": -35.97, "m": "Taksówka Miejska Go", "c": "Транспорт"}, {"d": "2026-06-08", "a": -37.5, "m": "InternetLinia", "c": "Подписки и связь"}, {"d": "2026-06-09", "a": -53.16, "m": "JedzDom Dostawa", "c": "Кафе и рестораны"}, {"d": "2026-06-09", "a": -68.43, "m": "Piekarnia Chlebak", "c": "Продукты"}, {"d": "2026-06-10", "a": 3000.0, "m": "Pracodawca Stokrotka-Soft sp. z o.o.", "c": "Доход"}, {"d": "2026-06-10", "a": -68.02, "m": "Sklep Zielony Rynek 12", "c": "Продукты"}, {"d": "2026-06-11", "a": -175.13, "m": "KinoPark", "c": "Развлечения"}, {"d": "2026-06-12", "a": -30.0, "m": "MobiŁączność", "c": "Подписки и связь"}, {"d": "2026-06-13", "a": -54.87, "m": "Apteka Plus", "c": "Здоровье"}, {"d": "2026-06-13", "a": -63.17, "m": "JedzDom Dostawa", "c": "Кафе и рестораны"}, {"d": "2026-06-14", "a": -249.81, "m": "MeblDom", "c": "Одежда и дом"}, {"d": "2026-06-14", "a": -87.07, "m": "Piekarnia Chlebak", "c": "Продукты"}, {"d": "2026-06-14", "a": -153.54, "m": "Sklep Zielony Rynek 12", "c": "Продукты"}, {"d": "2026-06-14", "a": -19.95, "m": "Strumyk+ Wideo", "c": "Подписки и связь"}, {"d": "2026-06-14", "a": -20.15, "m": "Taksówka Miejska Go", "c": "Транспорт"}, {"d": "2026-06-15", "a": -83.87, "m": "Sklep Zielony Rynek 12", "c": "Продукты"}, {"d": "2026-06-15", "a": -292.58, "m": "Spółdzielnia Przytulny Dom", "c": "Жильё"}, {"d": "2026-06-16", "a": -46.72, "m": "Taksówka Miejska Go", "c": "Транспорт"}, {"d": "2026-06-17", "a": -69.39, "m": "KinoPark", "c": "Развлечения"}, {"d": "2026-06-17", "a": -38.01, "m": "Taksówka Miejska Go", "c": "Транспорт"}, {"d": "2026-06-18", "a": -65.36, "m": "JedzDom Dostawa", "c": "Кафе и рестораны"}, {"d": "2026-06-18", "a": -59.21, "m": "Piekarnia Chlebak", "c": "Продукты"}, {"d": "2026-06-19", "a": -78.69, "m": "Kawiarnia Ziarno", "c": "Кафе и рестораны"}, {"d": "2026-06-20", "a": -292.9, "m": "MeblDom", "c": "Одежда и дом"}, {"d": "2026-06-20", "a": -48.79, "m": "Sklep Zielony Rynek 77", "c": "Продукты"}, {"d": "2026-06-20", "a": -35.15, "m": "Taksówka Miejska Go", "c": "Транспорт"}, {"d": "2026-06-21", "a": -12.45, "m": "MuzykaBox", "c": "Подписки и связь"}, {"d": "2026-06-21", "a": -46.37, "m": "Piekarnia Chlebak", "c": "Продукты"}, {"d": "2026-06-21", "a": -66.16, "m": "Sushi Tanuki", "c": "Кафе и рестораны"}, {"d": "2026-06-21", "a": -18.15, "m": "Taksówka Miejska Go", "c": "Транспорт"}, {"d": "2026-06-22", "a": -35.43, "m": "Karta Miejska doładowanie", "c": "Транспорт"}, {"d": "2026-06-22", "a": -332.45, "m": "Odzież StylMarket", "c": "Одежда и дом"}, {"d": "2026-06-23", "a": -31.65, "m": "AutoSharing Jazda", "c": "Транспорт"}, {"d": "2026-06-25", "a": 4250.0, "m": "Pracodawca Stokrotka-Soft sp. z o.o.", "c": "Доход"}, {"d": "2026-06-25", "a": -134.78, "m": "Sklep Zielony Rynek 77", "c": "Продукты"}, {"d": "2026-06-26", "a": -69.77, "m": "Bistro Lawasz", "c": "Кафе и рестораны"}, {"d": "2026-06-26", "a": -15.82, "m": "JedzDom Dostawa", "c": "Кафе и рестораны"}, {"d": "2026-06-26", "a": -40.53, "m": "Pizzeria Piec Rzymski", "c": "Кафе и рестораны"}, {"d": "2026-06-27", "a": -54.33, "m": "JedzDom Dostawa", "c": "Кафе и рестораны"}, {"d": "2026-06-29", "a": -44.18, "m": "Piekarnia Chlebak", "c": "Продукты"}, {"d": "2026-06-29", "a": -99.87, "m": "Sklep Zielony Rynek 77", "c": "Продукты"}, {"d": "2026-06-30", "a": -43.19, "m": "AutoSharing Jazda", "c": "Транспорт"}, {"d": "2026-06-30", "a": -65.1, "m": "AutoSharing Jazda", "c": "Транспорт"}, {"d": "2026-06-30", "a": -150.0, "m": "Bankomat Wypłata", "c": "Прочее"}, {"d": "2026-06-30", "a": -27.29, "m": "Bistro Lawasz", "c": "Кафе и рестораны"}, {"d": "2026-07-01", "a": -18.54, "m": "Bistro Lawasz", "c": "Кафе и рестораны"}, {"d": "2026-07-01", "a": -131.0, "m": "Stacja Paliw Wektor", "c": "Транспорт"}, {"d": "2026-07-02", "a": -36.34, "m": "Karta Miejska doładowanie", "c": "Транспорт"}, {"d": "2026-07-03", "a": -1900.0, "m": "Wynajem mieszkania Dom-Rent sp. z o.o.", "c": "Жильё"}, {"d": "2026-07-04", "a": -45.04, "m": "Kawiarnia Ziarno", "c": "Кафе и рестораны"}, {"d": "2026-07-04", "a": -75.24, "m": "Sushi Tanuki", "c": "Кафе и рестораны"}, {"d": "2026-07-05", "a": -27.15, "m": "Taksówka Miejska Go", "c": "Транспорт"}, {"d": "2026-07-06", "a": -69.61, "m": "Sklep Zielony Rynek 12", "c": "Продукты"}, {"d": "2026-07-08", "a": -98.99, "m": "Apteka Plus", "c": "Здоровье"}, {"d": "2026-07-08", "a": -37.5, "m": "InternetLinia", "c": "Подписки и связь"}, {"d": "2026-07-08", "a": -523.53, "m": "Targowisko Online Lajt", "c": "Прочее"}, {"d": "2026-07-10", "a": 3000.0, "m": "Pracodawca Stokrotka-Soft sp. z o.o.", "c": "Доход"}, {"d": "2026-07-10", "a": -35.22, "m": "Taksówka Miejska Go", "c": "Транспорт"}, {"d": "2026-07-11", "a": -12.01, "m": "Bistro Lawasz", "c": "Кафе и рестораны"}, {"d": "2026-07-11", "a": -87.84, "m": "Piekarnia Chlebak", "c": "Продукты"}, {"d": "2026-07-12", "a": -1420.0, "m": "Bilety Lotnicze Skrzydła", "c": "Путешествия"}, {"d": "2026-07-12", "a": -30.0, "m": "MobiŁączność", "c": "Подписки и связь"}, {"d": "2026-07-13", "a": -17.01, "m": "AutoSharing Jazda", "c": "Транспорт"}, {"d": "2026-07-13", "a": -155.0, "m": "Bilety Lotnicze Skrzydła", "c": "Путешествия"}, {"d": "2026-07-13", "a": -75.28, "m": "Klinika Zdrowie+", "c": "Здоровье"}, {"d": "2026-07-13", "a": -58.24, "m": "Stacja Paliw Wektor", "c": "Транспорт"}, {"d": "2026-07-14", "a": -28.06, "m": "Kawiarnia Ziarno", "c": "Кафе и рестораны"}, {"d": "2026-07-14", "a": -19.95, "m": "Strumyk+ Wideo", "c": "Подписки и связь"}, {"d": "2026-07-14", "a": -109.74, "m": "SuperŚwież 24", "c": "Продукты"}, {"d": "2026-07-15", "a": -223.56, "m": "Sklep Zielony Rynek 12", "c": "Продукты"}, {"d": "2026-07-15", "a": -283.36, "m": "Spółdzielnia Przytulny Dom", "c": "Жильё"}, {"d": "2026-07-18", "a": -53.28, "m": "Sala Koncertowa Aura", "c": "Развлечения"}, {"d": "2026-07-18", "a": -19.31, "m": "Taksówka Miejska Go", "c": "Транспорт"}, {"d": "2026-07-18", "a": -77.84, "m": "Warzywniak Pod Lipą", "c": "Продукты"}, {"d": "2026-07-20", "a": -6.54, "m": "Taksówka Miejska Go", "c": "Транспорт"}, {"d": "2026-07-21", "a": -2340.0, "m": "Hotel Morska Bryza", "c": "Путешествия"}, {"d": "2026-07-21", "a": -12.45, "m": "MuzykaBox", "c": "Подписки и связь"}, {"d": "2026-07-22", "a": -113.99, "m": "Apteka Plus", "c": "Здоровье"}, {"d": "2026-07-22", "a": -41.13, "m": "Bistro Lawasz", "c": "Кафе и рестораны"}, {"d": "2026-07-22", "a": -570.37, "m": "MeblDom", "c": "Одежда и дом"}, {"d": "2026-07-22", "a": -21.4, "m": "Taksówka Miejska Go", "c": "Транспорт"}, {"d": "2026-07-23", "a": -101.35, "m": "Piekarnia Chlebak", "c": "Продукты"}, {"d": "2026-07-24", "a": -27.56, "m": "Bistro Lawasz", "c": "Кафе и рестораны"}, {"d": "2026-07-24", "a": -20.21, "m": "Taksówka Miejska Go", "c": "Транспорт"}, {"d": "2026-07-25", "a": 4250.0, "m": "Pracodawca Stokrotka-Soft sp. z o.o.", "c": "Доход"}, {"d": "2026-07-25", "a": -127.87, "m": "Stacja Paliw Wektor", "c": "Транспорт"}, {"d": "2026-07-25", "a": -129.01, "m": "SuperŚwież 24", "c": "Продукты"}, {"d": "2026-07-26", "a": -18.81, "m": "Kawiarnia Ziarno", "c": "Кафе и рестораны"}, {"d": "2026-07-26", "a": -87.77, "m": "Sklep Zielony Rynek 77", "c": "Продукты"}, {"d": "2026-07-28", "a": -42.07, "m": "Warzywniak Pod Lipą", "c": "Продукты"}, {"d": "2026-07-28", "a": -470.0, "m": "Wycieczki Tur-Przewodnik", "c": "Путешествия"}, {"d": "2026-07-29", "a": -250.0, "m": "Bankomat Wypłata", "c": "Прочее"}, {"d": "2026-07-29", "a": -144.79, "m": "Sklep Zielony Rynek 12", "c": "Продукты"}, {"d": "2026-07-30", "a": -31.45, "m": "Kawiarnia Ziarno", "c": "Кафе и рестораны"}, {"d": "2026-07-31", "a": -54.35, "m": "Piekarnia Chlebak", "c": "Продукты"}, {"d": "2026-07-31", "a": -86.56, "m": "Sklep z grami PixelHub", "c": "Развлечения"}, {"d": "2026-08-03", "a": -29.89, "m": "Sushi Tanuki", "c": "Кафе и рестораны"}, {"d": "2026-08-03", "a": -55.94, "m": "Warzywniak Pod Lipą", "c": "Продукты"}, {"d": "2026-08-03", "a": -1900.0, "m": "Wynajem mieszkania Dom-Rent sp. z o.o.", "c": "Жильё"}, {"d": "2026-08-04", "a": -9.22, "m": "Kawiarnia Ziarno", "c": "Кафе и рестораны"}, {"d": "2026-08-04", "a": -87.42, "m": "Sushi Tanuki", "c": "Кафе и рестораны"}, {"d": "2026-08-05", "a": -106.48, "m": "Sklep Zielony Rynek 77", "c": "Продукты"}, {"d": "2026-08-06", "a": -121.53, "m": "Artykuły Domowe Przytulnie", "c": "Одежда и дом"}, {"d": "2026-08-06", "a": -19.78, "m": "Taksówka Miejska Go", "c": "Транспорт"}, {"d": "2026-08-07", "a": -90.86, "m": "JedzDom Dostawa", "c": "Кафе и рестораны"}, {"d": "2026-08-07", "a": -35.21, "m": "Taksówka Miejska Go", "c": "Транспорт"}, {"d": "2026-08-08", "a": -37.5, "m": "InternetLinia", "c": "Подписки и связь"}, {"d": "2026-08-09", "a": -12.48, "m": "AutoSharing Jazda", "c": "Транспорт"}, {"d": "2026-08-10", "a": 3000.0, "m": "Pracodawca Stokrotka-Soft sp. z o.o.", "c": "Доход"}, {"d": "2026-08-10", "a": -38.51, "m": "SuperŚwież 24", "c": "Продукты"}, {"d": "2026-08-11", "a": -40.6, "m": "Kawiarnia Ziarno", "c": "Кафе и рестораны"}, {"d": "2026-08-11", "a": -40.43, "m": "Klinika Zdrowie+", "c": "Здоровье"}, {"d": "2026-08-11", "a": -307.75, "m": "Obuwie Krok", "c": "Одежда и дом"}, {"d": "2026-08-11", "a": -90.71, "m": "Piekarnia Chlebak", "c": "Продукты"}, {"d": "2026-08-11", "a": -222.22, "m": "Stacja Paliw Wektor", "c": "Транспорт"}, {"d": "2026-08-12", "a": -30.0, "m": "MobiŁączność", "c": "Подписки и связь"}, {"d": "2026-08-12", "a": -58.93, "m": "Piekarnia Chlebak", "c": "Продукты"}, {"d": "2026-08-12", "a": -21.76, "m": "Pizzeria Piec Rzymski", "c": "Кафе и рестораны"}, {"d": "2026-08-13", "a": -15.13, "m": "Karta Miejska doładowanie", "c": "Транспорт"}, {"d": "2026-08-13", "a": -59.6, "m": "Sala Koncertowa Aura", "c": "Развлечения"}, {"d": "2026-08-13", "a": -303.32, "m": "SuperŚwież 24", "c": "Продукты"}, {"d": "2026-08-14", "a": -59.75, "m": "KinoPark", "c": "Развлечения"}, {"d": "2026-08-14", "a": -19.95, "m": "Strumyk+ Wideo", "c": "Подписки и связь"}, {"d": "2026-08-15", "a": -339.77, "m": "Spółdzielnia Przytulny Dom", "c": "Жильё"}, {"d": "2026-08-16", "a": -216.08, "m": "SuperŚwież 24", "c": "Продукты"}, {"d": "2026-08-17", "a": -63.44, "m": "Kawiarnia Ziarno", "c": "Кафе и рестораны"}, {"d": "2026-08-17", "a": -1599.5, "m": "TechnoŚwiat", "c": "Одежда и дом"}, {"d": "2026-08-18", "a": -31.54, "m": "JedzDom Dostawa", "c": "Кафе и рестораны"}, {"d": "2026-08-18", "a": -18.23, "m": "Pizzeria Piec Rzymski", "c": "Кафе и рестораны"}, {"d": "2026-08-18", "a": -101.96, "m": "Sklep Zielony Rynek 12", "c": "Продукты"}, {"d": "2026-08-18", "a": -136.42, "m": "SuperŚwież 24", "c": "Продукты"}, {"d": "2026-08-20", "a": -130.35, "m": "Targowisko Online Lajt", "c": "Прочее"}, {"d": "2026-08-21", "a": -12.45, "m": "MuzykaBox", "c": "Подписки и связь"}, {"d": "2026-08-22", "a": -31.0, "m": "Karta Miejska doładowanie", "c": "Транспорт"}, {"d": "2026-08-22", "a": -67.68, "m": "KinoPark", "c": "Развлечения"}, {"d": "2026-08-22", "a": -123.13, "m": "Stacja Paliw Wektor", "c": "Транспорт"}, {"d": "2026-08-22", "a": -117.47, "m": "Warzywniak Pod Lipą", "c": "Продукты"}, {"d": "2026-08-25", "a": 4250.0, "m": "Pracodawca Stokrotka-Soft sp. z o.o.", "c": "Доход"}, {"d": "2026-08-25", "a": -203.82, "m": "Stacja Paliw Wektor", "c": "Транспорт"}, {"d": "2026-08-25", "a": -57.82, "m": "Targowisko Online Lajt", "c": "Прочее"}, {"d": "2026-08-26", "a": -75.71, "m": "Piekarnia Chlebak", "c": "Продукты"}, {"d": "2026-08-26", "a": -25.85, "m": "Taksówka Miejska Go", "c": "Транспорт"}, {"d": "2026-08-27", "a": -359.43, "m": "Artykuły Domowe Przytulnie", "c": "Одежда и дом"}, {"d": "2026-08-27", "a": -32.89, "m": "Pizzeria Piec Rzymski", "c": "Кафе и рестораны"}, {"d": "2026-08-27", "a": -93.64, "m": "Stacja Paliw Wektor", "c": "Транспорт"}, {"d": "2026-08-30", "a": -123.63, "m": "Sklep z grami PixelHub", "c": "Развлечения"}, {"d": "2026-08-31", "a": 750.0, "m": "Pracodawca Stokrotka-Soft sp. z o.o.", "c": "Доход"}, {"d": "2026-08-31", "a": -85.77, "m": "Sklep Zielony Rynek 12", "c": "Продукты"}, {"d": "2026-09-02", "a": -17.66, "m": "Karta Miejska doładowanie", "c": "Транспорт"}, {"d": "2026-09-02", "a": -390.0, "m": "Papiernicza Uczniak", "c": "Одежда и дом"}, {"d": "2026-09-03", "a": -20.26, "m": "Karta Miejska doładowanie", "c": "Транспорт"}, {"d": "2026-09-03", "a": -26.77, "m": "Kawiarnia Ziarno", "c": "Кафе и рестораны"}, {"d": "2026-09-03", "a": -338.14, "m": "MeblDom", "c": "Одежда и дом"}, {"d": "2026-09-03", "a": -1900.0, "m": "Wynajem mieszkania Dom-Rent sp. z o.o.", "c": "Жильё"}, {"d": "2026-09-04", "a": -143.95, "m": "SuperŚwież 24", "c": "Продукты"}, {"d": "2026-09-05", "a": -134.44, "m": "Stacja Paliw Wektor", "c": "Транспорт"}, {"d": "2026-09-05", "a": -32.94, "m": "SuperŚwież 24", "c": "Продукты"}, {"d": "2026-09-05", "a": -17.6, "m": "Taksówka Miejska Go", "c": "Транспорт"}, {"d": "2026-09-07", "a": -56.51, "m": "KinoPark", "c": "Развлечения"}, {"d": "2026-09-07", "a": -25.59, "m": "Pizzeria Piec Rzymski", "c": "Кафе и рестораны"}, {"d": "2026-09-08", "a": -37.5, "m": "InternetLinia", "c": "Подписки и связь"}, {"d": "2026-09-09", "a": -93.7, "m": "SuperŚwież 24", "c": "Продукты"}, {"d": "2026-09-10", "a": -250.79, "m": "Artykuły Domowe Przytulnie", "c": "Одежда и дом"}, {"d": "2026-09-10", "a": -77.69, "m": "Piekarnia Chlebak", "c": "Продукты"}, {"d": "2026-09-10", "a": 3000.0, "m": "Pracodawca Stokrotka-Soft sp. z o.o.", "c": "Доход"}, {"d": "2026-09-11", "a": -177.45, "m": "Stacja Paliw Wektor", "c": "Транспорт"}, {"d": "2026-09-12", "a": -30.0, "m": "MobiŁączność", "c": "Подписки и связь"}, {"d": "2026-09-12", "a": -61.09, "m": "Sklep Zielony Rynek 12", "c": "Продукты"}, {"d": "2026-09-12", "a": -21.95, "m": "Sklep Zielony Rynek 12", "c": "Продукты"}, {"d": "2026-09-12", "a": -217.73, "m": "Targowisko Online Lajt", "c": "Прочее"}, {"d": "2026-09-14", "a": -175.99, "m": "MeblDom", "c": "Одежда и дом"}, {"d": "2026-09-14", "a": -19.95, "m": "Strumyk+ Wideo", "c": "Подписки и связь"}, {"d": "2026-09-15", "a": -344.16, "m": "Spółdzielnia Przytulny Dom", "c": "Жильё"}, {"d": "2026-09-16", "a": -16.39, "m": "Karta Miejska doładowanie", "c": "Транспорт"}, {"d": "2026-09-16", "a": -30.79, "m": "Pizzeria Piec Rzymski", "c": "Кафе и рестораны"}, {"d": "2026-09-16", "a": -32.55, "m": "Taksówka Miejska Go", "c": "Транспорт"}, {"d": "2026-09-17", "a": -91.71, "m": "Kawiarnia Ziarno", "c": "Кафе и рестораны"}, {"d": "2026-09-17", "a": -89.81, "m": "Pizzeria Piec Rzymski", "c": "Кафе и рестораны"}, {"d": "2026-09-18", "a": -113.61, "m": "Bistro Lawasz", "c": "Кафе и рестораны"}, {"d": "2026-09-18", "a": 107.5, "m": "Targowisko Online Lajt", "c": "Доход"}, {"d": "2026-09-20", "a": -31.86, "m": "Taksówka Miejska Go", "c": "Транспорт"}, {"d": "2026-09-21", "a": -30.66, "m": "Kawiarnia Ziarno", "c": "Кафе и рестораны"}, {"d": "2026-09-21", "a": -12.45, "m": "MuzykaBox", "c": "Подписки и связь"}, {"d": "2026-09-22", "a": -105.33, "m": "Sklep Zielony Rynek 12", "c": "Продукты"}, {"d": "2026-09-22", "a": -93.65, "m": "Sklep Zielony Rynek 77", "c": "Продукты"}, {"d": "2026-09-23", "a": -56.08, "m": "Piekarnia Chlebak", "c": "Продукты"}, {"d": "2026-09-25", "a": 4250.0, "m": "Pracodawca Stokrotka-Soft sp. z o.o.", "c": "Доход"}, {"d": "2026-09-25", "a": -19.52, "m": "Taksówka Miejska Go", "c": "Транспорт"}, {"d": "2026-09-27", "a": -119.24, "m": "KinoPark", "c": "Развлечения"}, {"d": "2026-09-28", "a": -39.68, "m": "Bistro Lawasz", "c": "Кафе и рестораны"}, {"d": "2026-09-28", "a": -123.08, "m": "Klinika Zdrowie+", "c": "Здоровье"}, {"d": "2026-09-29", "a": -68.38, "m": "Sklep Zielony Rynek 12", "c": "Продукты"}, {"d": "2026-09-29", "a": -16.17, "m": "Taksówka Miejska Go", "c": "Транспорт"}, {"d": "2026-09-30", "a": -78.32, "m": "Warzywniak Pod Lipą", "c": "Продукты"}, {"d": "2026-10-03", "a": -93.15, "m": "Sklep Zielony Rynek 12", "c": "Продукты"}, {"d": "2026-10-03", "a": -69.22, "m": "Stacja Paliw Wektor", "c": "Транспорт"}, {"d": "2026-10-03", "a": -91.47, "m": "Warzywniak Pod Lipą", "c": "Продукты"}, {"d": "2026-10-03", "a": -1900.0, "m": "Wynajem mieszkania Dom-Rent sp. z o.o.", "c": "Жильё"}, {"d": "2026-10-04", "a": -44.62, "m": "Karta Miejska doładowanie", "c": "Транспорт"}, {"d": "2026-10-05", "a": -500.0, "m": "Bankomat Wypłata", "c": "Прочее"}, {"d": "2026-10-06", "a": -84.82, "m": "Sala Koncertowa Aura", "c": "Развлечения"}, {"d": "2026-10-06", "a": -215.69, "m": "Stacja Paliw Wektor", "c": "Транспорт"}, {"d": "2026-10-06", "a": -109.25, "m": "Targowisko Online Lajt", "c": "Прочее"}, {"d": "2026-10-07", "a": -73.15, "m": "SuperŚwież 24", "c": "Продукты"}, {"d": "2026-10-08", "a": -30.76, "m": "Apteka Plus", "c": "Здоровье"}, {"d": "2026-10-08", "a": -37.5, "m": "InternetLinia", "c": "Подписки и связь"}, {"d": "2026-10-09", "a": -725.0, "m": "Klinika Zdrowie+", "c": "Здоровье"}, {"d": "2026-10-09", "a": -182.73, "m": "Odzież StylMarket", "c": "Одежда и дом"}, {"d": "2026-10-10", "a": -24.52, "m": "Bistro Lawasz", "c": "Кафе и рестораны"}, {"d": "2026-10-10", "a": 3000.0, "m": "Pracodawca Stokrotka-Soft sp. z o.o.", "c": "Доход"}, {"d": "2026-10-10", "a": -123.67, "m": "Sklep Zielony Rynek 12", "c": "Продукты"}, {"d": "2026-10-10", "a": -65.5, "m": "Sushi Tanuki", "c": "Кафе и рестораны"}, {"d": "2026-10-10", "a": -28.59, "m": "Taksówka Miejska Go", "c": "Транспорт"}, {"d": "2026-10-12", "a": -44.16, "m": "Apteka Plus", "c": "Здоровье"}, {"d": "2026-10-12", "a": -30.0, "m": "MobiŁączność", "c": "Подписки и связь"}, {"d": "2026-10-12", "a": -66.6, "m": "Taksówka Miejska Go", "c": "Транспорт"}, {"d": "2026-10-13", "a": -59.34, "m": "Pizzeria Piec Rzymski", "c": "Кафе и рестораны"}, {"d": "2026-10-14", "a": -19.95, "m": "Strumyk+ Wideo", "c": "Подписки и связь"}, {"d": "2026-10-15", "a": -62.02, "m": "Sklep Zielony Rynek 77", "c": "Продукты"}, {"d": "2026-10-15", "a": -93.37, "m": "Sklep z grami PixelHub", "c": "Развлечения"}, {"d": "2026-10-15", "a": -387.41, "m": "Spółdzielnia Przytulny Dom", "c": "Жильё"}, {"d": "2026-10-16", "a": -29.96, "m": "Pizzeria Piec Rzymski", "c": "Кафе и рестораны"}, {"d": "2026-10-16", "a": -41.05, "m": "Pizzeria Piec Rzymski", "c": "Кафе и рестораны"}, {"d": "2026-10-16", "a": -55.18, "m": "Warzywniak Pod Lipą", "c": "Продукты"}, {"d": "2026-10-17", "a": -61.21, "m": "Kawiarnia Ziarno", "c": "Кафе и рестораны"}, {"d": "2026-10-17", "a": -19.49, "m": "Taksówka Miejska Go", "c": "Транспорт"}, {"d": "2026-10-17", "a": -80.72, "m": "Warzywniak Pod Lipą", "c": "Продукты"}, {"d": "2026-10-18", "a": -15.62, "m": "Apteka Plus", "c": "Здоровье"}, {"d": "2026-10-18", "a": -162.5, "m": "Piekarnia Chlebak", "c": "Продукты"}, {"d": "2026-10-18", "a": -16.94, "m": "Taksówka Miejska Go", "c": "Транспорт"}, {"d": "2026-10-19", "a": -107.29, "m": "SuperŚwież 24", "c": "Продукты"}, {"d": "2026-10-19", "a": -22.84, "m": "Taksówka Miejska Go", "c": "Транспорт"}, {"d": "2026-10-21", "a": -26.47, "m": "Karta Miejska doładowanie", "c": "Транспорт"}, {"d": "2026-10-21", "a": -12.45, "m": "MuzykaBox", "c": "Подписки и связь"}, {"d": "2026-10-21", "a": -235.97, "m": "Warzywniak Pod Lipą", "c": "Продукты"}, {"d": "2026-10-22", "a": 64.5, "m": "Apteka Plus", "c": "Доход"}, {"d": "2026-10-24", "a": -224.36, "m": "MeblDom", "c": "Одежда и дом"}, {"d": "2026-10-25", "a": -20.72, "m": "JedzDom Dostawa", "c": "Кафе и рестораны"}, {"d": "2026-10-25", "a": -31.26, "m": "Kawiarnia Ziarno", "c": "Кафе и рестораны"}, {"d": "2026-10-25", "a": 4250.0, "m": "Pracodawca Stokrotka-Soft sp. z o.o.", "c": "Доход"}, {"d": "2026-10-26", "a": -18.92, "m": "Taksówka Miejska Go", "c": "Транспорт"}, {"d": "2026-10-28", "a": -31.29, "m": "Karta Miejska doładowanie", "c": "Транспорт"}, {"d": "2026-10-29", "a": -37.64, "m": "Pizzeria Piec Rzymski", "c": "Кафе и рестораны"}, {"d": "2026-10-29", "a": -71.28, "m": "Sklep Zielony Rynek 12", "c": "Продукты"}, {"d": "2026-10-30", "a": -130.04, "m": "Warzywniak Pod Lipą", "c": "Продукты"}, {"d": "2026-10-31", "a": -50.35, "m": "Sklep Zielony Rynek 77", "c": "Продукты"}, {"d": "2026-10-31", "a": -116.9, "m": "Warzywniak Pod Lipą", "c": "Продукты"}, {"d": "2026-11-01", "a": -78.89, "m": "SuperŚwież 24", "c": "Продукты"}, {"d": "2026-11-03", "a": -1900.0, "m": "Wynajem mieszkania Dom-Rent sp. z o.o.", "c": "Жильё"}, {"d": "2026-11-04", "a": -20.31, "m": "Taksówka Miejska Go", "c": "Транспорт"}, {"d": "2026-11-04", "a": -88.58, "m": "Targowisko Online Lajt", "c": "Прочее"}, {"d": "2026-11-07", "a": -34.6, "m": "Sklep Zielony Rynek 12", "c": "Продукты"}, {"d": "2026-11-08", "a": -37.5, "m": "InternetLinia", "c": "Подписки и связь"}, {"d": "2026-11-08", "a": -158.33, "m": "SuperŚwież 24", "c": "Продукты"}, {"d": "2026-11-08", "a": -239.16, "m": "SuperŚwież 24", "c": "Продукты"}, {"d": "2026-11-08", "a": -30.46, "m": "Sushi Tanuki", "c": "Кафе и рестораны"}, {"d": "2026-11-09", "a": -24.88, "m": "Kawiarnia Ziarno", "c": "Кафе и рестораны"}, {"d": "2026-11-10", "a": -31.47, "m": "Karta Miejska doładowanie", "c": "Транспорт"}, {"d": "2026-11-10", "a": -107.98, "m": "Kawiarnia Ziarno", "c": "Кафе и рестораны"}, {"d": "2026-11-10", "a": 3000.0, "m": "Pracodawca Stokrotka-Soft sp. z o.o.", "c": "Доход"}, {"d": "2026-11-10", "a": -84.19, "m": "Stacja Paliw Wektor", "c": "Транспорт"}, {"d": "2026-11-12", "a": -26.59, "m": "Karta Miejska doładowanie", "c": "Транспорт"}, {"d": "2026-11-12", "a": -46.09, "m": "KinoPark", "c": "Развлечения"}, {"d": "2026-11-12", "a": -30.0, "m": "MobiŁączność", "c": "Подписки и связь"}, {"d": "2026-11-12", "a": -238.59, "m": "Piekarnia Chlebak", "c": "Продукты"}, {"d": "2026-11-13", "a": -14.61, "m": "Karta Miejska doładowanie", "c": "Транспорт"}, {"d": "2026-11-13", "a": -20.1, "m": "Karta Miejska doładowanie", "c": "Транспорт"}, {"d": "2026-11-13", "a": -56.27, "m": "Kawiarnia Ziarno", "c": "Кафе и рестораны"}, {"d": "2026-11-13", "a": -93.11, "m": "Warzywniak Pod Lipą", "c": "Продукты"}, {"d": "2026-11-14", "a": -19.95, "m": "Strumyk+ Wideo", "c": "Подписки и связь"}, {"d": "2026-11-14", "a": -26.86, "m": "Taksówka Miejska Go", "c": "Транспорт"}, {"d": "2026-11-15", "a": -80.97, "m": "Apteka Plus", "c": "Здоровье"}, {"d": "2026-11-15", "a": -189.12, "m": "Obuwie Krok", "c": "Одежда и дом"}, {"d": "2026-11-15", "a": -182.12, "m": "Sklep Zielony Rynek 12", "c": "Продукты"}, {"d": "2026-11-15", "a": -367.19, "m": "Spółdzielnia Przytulny Dom", "c": "Жильё"}, {"d": "2026-11-17", "a": -20.27, "m": "AutoSharing Jazda", "c": "Транспорт"}, {"d": "2026-11-17", "a": -150.0, "m": "Bankomat Wypłata", "c": "Прочее"}, {"d": "2026-11-17", "a": -33.87, "m": "Karta Miejska doładowanie", "c": "Транспорт"}, {"d": "2026-11-18", "a": -30.81, "m": "Bistro Lawasz", "c": "Кафе и рестораны"}, {"d": "2026-11-20", "a": -83.14, "m": "Sklep Zielony Rynek 77", "c": "Продукты"}, {"d": "2026-11-20", "a": -132.29, "m": "Targowisko Online Lajt", "c": "Прочее"}, {"d": "2026-11-20", "a": -87.62, "m": "Warzywniak Pod Lipą", "c": "Продукты"}, {"d": "2026-11-21", "a": -12.45, "m": "MuzykaBox", "c": "Подписки и связь"}, {"d": "2026-11-21", "a": -71.2, "m": "Piekarnia Chlebak", "c": "Продукты"}, {"d": "2026-11-22", "a": -48.31, "m": "Sklep Zielony Rynek 77", "c": "Продукты"}, {"d": "2026-11-24", "a": -65.59, "m": "Obuwie Krok", "c": "Одежда и дом"}, {"d": "2026-11-24", "a": -44.38, "m": "Pizzeria Piec Rzymski", "c": "Кафе и рестораны"}, {"d": "2026-11-24", "a": -153.52, "m": "Sklep Zielony Rynek 12", "c": "Продукты"}, {"d": "2026-11-24", "a": -105.61, "m": "Warzywniak Pod Lipą", "c": "Продукты"}, {"d": "2026-11-25", "a": 4250.0, "m": "Pracodawca Stokrotka-Soft sp. z o.o.", "c": "Доход"}, {"d": "2026-11-26", "a": -133.63, "m": "Odzież StylMarket", "c": "Одежда и дом"}, {"d": "2026-11-27", "a": -37.89, "m": "Sklep Zielony Rynek 77", "c": "Продукты"}, {"d": "2026-11-27", "a": -2149.5, "m": "TechnoŚwiat", "c": "Одежда и дом"}, {"d": "2026-11-28", "a": -33.83, "m": "JedzDom Dostawa", "c": "Кафе и рестораны"}, {"d": "2026-11-28", "a": -61.4, "m": "KinoPark", "c": "Развлечения"}, {"d": "2026-11-28", "a": -220.57, "m": "Stacja Paliw Wektor", "c": "Транспорт"}, {"d": "2026-11-29", "a": -13.73, "m": "Karta Miejska doładowanie", "c": "Транспорт"}, {"d": "2026-11-29", "a": -430.0, "m": "Odzież StylMarket", "c": "Одежда и дом"}, {"d": "2026-11-30", "a": -270.0, "m": "MeblDom", "c": "Одежда и дом"}, {"d": "2026-11-30", "a": -137.52, "m": "Sushi Tanuki", "c": "Кафе и рестораны"}];
+const ANOM_MULT = 3, ANOM_MIN = 300, ANOM_MIN_OPS = 6, ANOM_SKIP = ["Жильё","Подписки и связь"];
+const SURGE_MULT = 1.5, SURGE_MIN = 100;
+const DEFAULT_BUDGET = 8000;
+const DEFAULT_LIMITS = {"Жильё":2500,"Продукты":1300,"Транспорт":600,"Кафе и рестораны":500,"Подписки и связь":120,
+  "Здоровье":300,"Развлечения":250,"Одежда и дом":1000,"Путешествия":800,"Прочее":400};
+const CATS = Object.keys(DEFAULT_LIMITS);
+const COLORS = {"Жильё":"#4E79A7","Продукты":"#59A14F","Транспорт":"#F28E2B","Кафе и рестораны":"#E15759",
+  "Подписки и связь":"#76B7B2","Здоровье":"#B07AA1","Развлечения":"#EDC948","Одежда и дом":"#9C755F",
+  "Путешествия":"#17BECF","Прочее":"#9aa0a6"};
+const MSHORT = ["янв","фев","мар","апр","май","июн","июл","авг","сен","окт","ноя","дек"];
+const MFULL = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+const $ = id => document.getElementById(id);
+const pln = n => Math.round(n).toLocaleString("ru-RU").replace(/[  ]/g," ") + " PLN";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sum = arr => arr.reduce((s,r) => s + r.a, 0);
+const mName = ym => MFULL[+ym.slice(5)-1];
+const fmtDate = d => d.split("-").reverse().join(".");
+const EMPTY = `<div class="empty">Нет операций за выбранный период</div>`;
+
+const ALL = DATA.map(r => ({...r, ym:r.d.slice(0,7), ex:r.a<0, v:Math.abs(r.a)}));
+const YMS = [...new Set(ALL.map(r => r.ym))].sort();
+const EXP = ALL.filter(r => r.ex);
+
+// ---------- хранилище ----------
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+const state = { budget:DEFAULT_BUDGET, limits:{...DEFAULT_LIMITS}, period:"all", from:YMS[0], to:YMS[YMS.length-1], cat:"all", q:"" };
+(function load(){
+  try {
+    const s = JSON.parse(store.get("fa-settings") || "null");
+    if (s) {
+      if (s.budget === null || (typeof s.budget === "number" && s.budget >= 0)) state.budget = s.budget;
+      if (s.limits) CATS.forEach(c => { if (c in s.limits && (s.limits[c] === null || s.limits[c] >= 0)) state.limits[c] = s.limits[c]; });
+    }
+  } catch(e){}
+})();
+const saveSettings = () => store.set("fa-settings", JSON.stringify({budget:state.budget, limits:state.limits}));
+
+// ---------- тема ----------
+const mq = window.matchMedia("(prefers-color-scheme: dark)");
+function applyTheme(){
+  const t = store.get("fa-theme");
+  if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+  const dark = t ? t === "dark" : mq.matches;
+  $("themeBtn").textContent = dark ? "☀ Светлая тема" : "☾ Тёмная тема";
+}
+$("themeBtn").onclick = () => {
+  const cur = store.get("fa-theme") || (mq.matches ? "dark" : "light");
+  store.set("fa-theme", cur === "dark" ? "light" : "dark"); applyTheme();
+};
+mq.addEventListener && mq.addEventListener("change", applyTheme);
+$("resetSettings").onclick = () => {
+  state.budget = DEFAULT_BUDGET; state.limits = {...DEFAULT_LIMITS};
+  store.del("fa-settings"); store.del("fa-theme"); applyTheme(); render();
+};
+
+// ---------- фильтры ----------
+const opt = (v,t) => `<option value="${v}">${t}</option>`;
+$("period").innerHTML = opt("all","Все месяцы") + YMS.map(y => opt(y, mName(y)+" "+y.slice(0,4))).join("") + opt("range","Диапазон…");
+$("from").innerHTML = $("to").innerHTML = YMS.map(y => opt(y, mName(y))).join("");
+$("cat").innerHTML = opt("all","Все") + CATS.map(c => opt(c,c)).join("");
+$("to").value = state.to;
+function selMonths(){
+  if (state.period === "all") return YMS;
+  if (state.period === "range") { const [a,b] = [state.from,state.to].sort(); return YMS.filter(y => y>=a && y<=b); }
+  return [state.period];
+}
+function syncFilters(){
+  state.period = $("period").value; state.from = $("from").value; state.to = $("to").value;
+  state.cat = $("cat").value; state.q = $("q").value.trim().toLowerCase();
+  $("rangeBox").classList.toggle("on", state.period === "range");
+  render();
+}
+["period","from","to","cat"].forEach(id => $(id).addEventListener("change", syncFilters));
+$("q").addEventListener("input", syncFilters);
+$("resetFilters").onclick = () => { $("period").value="all"; $("from").value=YMS[0]; $("to").value=YMS[YMS.length-1]; $("cat").value="all"; $("q").value=""; syncFilters(); };
+const mqDesk = window.matchMedia("(min-width:801px)");
+const fixDetails = () => { $("filters").open = mqDesk.matches; };
+fixDetails(); mqDesk.addEventListener && mqDesk.addEventListener("change", fixDetails);
+
+// ---------- аномалии ----------
+const median = a => { const s=[...a].sort((x,y)=>x-y), m=s.length>>1; return s.length%2 ? s[m] : (s[m-1]+s[m])/2; };
+const catMedian = {};
+CATS.forEach(c => { const v = EXP.filter(r => r.c===c).map(r => r.v);
+  if (v.length >= ANOM_MIN_OPS && !ANOM_SKIP.includes(c)) catMedian[c] = median(v); });
+const isAnomaly = r => r.ex && catMedian[r.c] !== undefined && r.v >= ANOM_MULT*catMedian[r.c] && r.v >= ANOM_MIN;
+const monthCat = (c,ym) => sum(EXP.filter(r => r.c===c && r.ym===ym).map(r => ({a:r.v})));
+const MC = {}; CATS.forEach(c => YMS.forEach(y => MC[c+"|"+y] = monthCat(c,y)));
+function surge(c,ym){
+  const others = YMS.filter(y => y!==ym).map(y => MC[c+"|"+y]);
+  if (!others.length) return null;
+  const avg = others.reduce((s,v)=>s+v,0)/others.length, v = MC[c+"|"+ym];
+  return v >= SURGE_MULT*avg && v-avg >= SURGE_MIN ? avg : null;
+}
+
+// ---------- отрисовка ----------
+function render(){
+  const act = document.activeElement, keep = act && act.dataset && act.dataset.keep;
+  const sel = selMonths();
+  const rows = ALL.filter(r => sel.includes(r.ym) && (state.cat==="all" || r.c===state.cat) && (!state.q || r.m.toLowerCase().includes(state.q)));
+  const ex = rows.filter(r => r.ex), inc = rows.filter(r => !r.ex);
+  const total = sum(ex.map(r => ({a:r.v}))), totalInc = sum(inc);
+  const none = rows.length === 0;
+
+  // KPI
+  $("kpis").innerHTML = none ? `<div class="card" style="grid-column:1 / -1">${EMPTY}</div>` : [["Расходы за период", pln(total)],["Средний месяц", pln(total/sel.length)],
+    ["Доходы за период", pln(totalInc)],["Операций", String(rows.length)]]
+    .map(([l,v]) => `<div class="card kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+
+  // Бюджет месяца: последний месяц периода, без фильтров категории и поиска
+  const bm = sel[sel.length-1];
+  const spent = EXP.filter(r => r.ym===bm).reduce((s,r)=>s+r.v,0);
+  const B = state.budget, hasB = B !== null && B > 0;
+  const limSum = CATS.reduce((s,c) => s + (state.limits[c]||0), 0);
+  const over = hasB && spent > B;
+  const note = sel.length > 1 ? `<div class="hint">Показан последний месяц выбранного периода (${mName(bm).toLowerCase()}).</div>` : "";
+  $("budgetCard").innerHTML = `<div class="budget-head"><div><h2 style="margin:0 0 4px">Бюджет месяца: ${mName(bm)}</h2>${note}</div>
+    <div><label>Бюджет, PLN/мес <input type="number" min="0" step="100" id="budgetIn" data-keep="budget" value="${B===null?"":B}"></label>
+    ${hasB && limSum > B ? `<div class="warn">⚠ Лимиты по категориям (${pln(limSum)}) больше общего бюджета</div>` : ""}</div></div>
+    <div class="bnum">${pln(spent)} <small style="font-size:14px;font-weight:400">${hasB ? "из "+pln(B)+" · "+Math.round(spent/B*100)+"%" : ""}</small></div>
+    <div class="bar${over?" over":""}" role="progressbar" aria-valuenow="${hasB?Math.round(spent/B*100):0}" aria-valuemin="0" aria-valuemax="100"><div style="width:${hasB?Math.min(100,spent/B*100):0}%"></div></div>
+    ${hasB ? (over ? `<div class="up"><b>+${pln(spent-B)} сверх бюджета</b></div>` : `<div>Осталось ${pln(B-spent)}</div>`) : `<div class="hint">Задайте бюджет</div>`}
+`;
+  $("budgetIn").oninput = e => { const v = e.target.value; state.budget = v === "" ? null : Math.max(0, +v); saveSettings(); render(); };
+
+  // Категории
+  const byCat = {}; ex.forEach(r => byCat[r.c] = (byCat[r.c]||0) + r.v);
+  const list = CATS.map(c => [c, byCat[c]||0]).sort((a,b) => b[1]-a[1]);
+  const maxC = Math.max(1, ...list.map(x => x[1]));
+  $("cats").innerHTML = (none ? EMPTY : "") + list.map(([c,v]) => {
+    const L = state.limits[c];
+    const overM = L ? sel.filter(y => MC[c+"|"+y] > L).length : 0;
+    return `<div class="row${overM?" bad":""}"><div class="name"><span class="dot" style="background:${COLORS[c]}"></span>${c}</div>
+    <div class="track"><div class="fill" style="width:${v/maxC*100}%;background:${COLORS[c]}"></div></div>
+    <div class="num">${pln(v)} <small>${total ? Math.round(v/total*100) : 0}%</small></div>
+    <div class="sub"><span class="limfield"><label for="lim-${CATS.indexOf(c)}">Лимит, PLN/мес</label>
+      <input type="number" min="0" step="50" id="lim-${CATS.indexOf(c)}" data-keep="lim-${CATS.indexOf(c)}" data-cat="${c}" value="${L==null?"":L}"></span>
+      ${overM ? `<span class="up"><b>превышен в ${overM} из ${sel.length} мес.</b></span>` : ""}</div></div>`; }).join("")
+;
+  document.querySelectorAll("#cats input[data-cat]").forEach(i => i.oninput = e => {
+    const v = e.target.value; state.limits[i.dataset.cat] = v === "" ? null : Math.max(0, +v); saveSettings(); render(); });
+
+  // Динамика
+  if (none) $("months").innerHTML = EMPTY; else (function(){
+    const W=520,H=290,L=48,R=10,T=18,B2=56;
+    const e = sel.map(y => sum(ex.filter(r=>r.ym===y).map(r=>({a:r.v}))));
+    const i = sel.map(y => sum(inc.filter(r=>r.ym===y)));
+    const max = Math.max(1000, Math.ceil(Math.max(...e,...i)/1000)*1000);
+    const x = k => L + (W-L-R)*(k+0.5)/sel.length, y = v => T + (H-T-B2)*(1 - v/max);
+    const bw = Math.min(70,(W-L-R)/sel.length*0.5);
+    let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Расходы и доходы по месяцам">`;
+    for (let g=0; g<=max; g+=max/5) s += `<line x1="${L}" x2="${W-R}" y1="${y(g)}" y2="${y(g)}" stroke="var(--grid)"/><text x="${L-6}" y="${y(g)+4}" text-anchor="end">${Math.round(g)}</text>`;
+    e.forEach((v,k) => s += `<rect x="${x(k)-bw/2}" y="${y(v)}" width="${bw}" height="${y(0)-y(v)}" rx="3" fill="var(--accent)"/>
+      <text class="val" x="${x(k)}" y="${y(v)-5}" text-anchor="middle">${Math.round(v)}</text>
+      <text x="${x(k)}" y="${H-28}" text-anchor="middle">${MSHORT[+sel[k].slice(5)-1]}</text>
+      <text class="val" x="${x(k)}" y="${H-8}" text-anchor="middle" style="fill:var(--income)">+${Math.round(i[k])}</text>`);
+    s += `<polyline fill="none" stroke="var(--income)" stroke-width="2" points="${i.map((v,k)=>x(k)+","+y(v)).join(" ")}"/>`;
+    i.forEach((v,k) => s += `<circle cx="${x(k)}" cy="${y(v)}" r="3.5" fill="var(--income)"/>`);
+    $("months").innerHTML = s + "</svg>";
+  })();
+
+  // Сетка лимитов
+  if (none) $("limgrid").innerHTML = EMPTY; else {
+    const cats = CATS.filter(c => state.cat==="all" || c===state.cat);
+    const cell = (c,y) => { const v = sum(ex.filter(r=>r.c===c && r.ym===y).map(r=>({a:r.v}))), L = state.limits[c];
+      const bad = L && v > L, sg = surge(c,y);
+      const tip = sg===null ? "" : `<span class="surge" title="Резкий рост: ${pln(v)} при среднем ${pln(sg)} в остальные месяцы" aria-label="резкий рост">▲</span>`;
+      return `<td class="${bad?"bad":""}">${v?pln(v):"—"}${tip}${bad?`<span class="ex">+${pln(v-L)}</span>`:""}</td>`; };
+    $("limgrid").innerHTML = `<table class="grid-lim"><thead><tr><th>Категория</th><th>Лимит</th>${sel.map(y=>`<th>${MFULL[+y.slice(5)-1]}</th>`).join("")}</tr></thead><tbody>` +
+      cats.map(c => `<tr><td><span class="dot" style="background:${COLORS[c]}"></span>${c}</td><td>${state.limits[c]==null?"—":pln(state.limits[c])}</td>${sel.map(y=>cell(c,y)).join("")}</tr>`).join("") + `</tbody></table>`;
+  }
+
+  // Аномалии
+  const an = ex.filter(isAnomaly).sort((a,b) => a.d.localeCompare(b.d));
+  $("anom").innerHTML = an.length ? an.map(r => `<div class="an"><span>${fmtDate(r.d)}</span><span>${esc(r.m)}<br><small><span class="dot" style="background:${COLORS[r.c]}"></span>${r.c}</small></span>
+    <span class="num"><b>${pln(r.v)}</b></span><span class="why">в ${(r.v/catMedian[r.c]).toFixed(1).replace(".",",")} раза выше типичной траты в категории</span></div>`).join("")
+    : (none ? EMPTY : `<div class="empty">Аномалий не найдено</div>`);
+
+  // Топ-10
+  $("top").innerHTML = ex.length ? `<div class="scroll"><table><thead><tr><th>Дата</th><th>Магазин</th><th>Категория</th><th class="r">Сумма</th></tr></thead><tbody>` +
+    [...ex].sort((a,b)=>b.v-a.v).slice(0,10).map(r => `<tr><td>${fmtDate(r.d)}</td><td>${esc(r.m)}</td>
+    <td><span class="dot" style="background:${COLORS[r.c]}"></span>${r.c}</td><td class="r">${pln(r.v)}</td></tr>`).join("") + `</tbody></table></div>` : EMPTY;
+
+  // Сравнение
+  (function(){
+    $("cmpLegend").innerHTML = ""; 
+    if (none) { $("cmpTitle").textContent = "Сравнение двух последних месяцев"; $("cmp").innerHTML = EMPTY; return; }
+    if (sel.length < 2) { $("cmpTitle").textContent = "Сравнение двух последних месяцев"; $("cmp").innerHTML = `<div class="empty">Для сравнения выберите период от двух месяцев</div>`; return; }
+    const [prev,cur] = sel.slice(-2);
+    $("cmpTitle").textContent = `Сравнение: ${mName(prev).toLowerCase()} → ${mName(cur).toLowerCase()}`;
+    $("cmpLegend").innerHTML = `<span><span class="dot" style="background:var(--accent2)"></span>${mName(prev)}</span><span><span class="dot" style="background:var(--accent)"></span>${mName(cur)}</span>`;
+    const agg = y => { const o={}; ex.filter(r=>r.ym===y).forEach(r=>o[r.c]=(o[r.c]||0)+r.v); return o; };
+    const p = agg(prev), c = agg(cur), cats = CATS.filter(k => p[k]||c[k]);
+    const max = Math.max(1,...cats.map(k => Math.max(p[k]||0,c[k]||0)));
+    const tp = Object.values(p).reduce((s,v)=>s+v,0), tc = Object.values(c).reduce((s,v)=>s+v,0);
+    const delta = (a,b) => { const d=b-a, pc = a ? d/a*100 : null;
+      if (Math.abs(d) < .5) return `<span>без изменений</span>`;
+      return `<span class="${d>0?"up":"down"}">${d>0?"+":"−"}${pln(Math.abs(d))}${pc===null?"":` (${d>0?"+":"−"}${Math.abs(pc).toFixed(0)}%)`}</span>`; };
+    const line = (label,a,b,color) => `<div class="cmp"><div class="name">${color?`<span class="dot" style="background:${color}"></span>`:""}${label}</div>
+      <div class="bars"><div style="width:${(a||0)/max*100}%;background:var(--accent2)"></div><div style="width:${(b||0)/max*100}%;background:var(--accent)"></div></div>
+      <div class="num">${pln(b||0)}<br><small>было ${pln(a||0)}</small> · ${delta(a||0,b||0)}</div></div>`;
+    $("cmp").innerHTML = `<div class="cmp"><div class="name"><b>Всего</b></div><div></div><div class="num"><b>${pln(tc)}</b><br><small>было ${pln(tp)}</small> · ${delta(tp,tc)}</div></div>` + cats.map(k => line(k,p[k],c[k],COLORS[k])).join("");
+  })();
+
+  if (keep) { const el = document.querySelector(`[data-keep="${keep}"]`);
+    if (el && el !== document.activeElement) { el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch(e){} } }
+}
+applyTheme(); render();
+</script>
+</body>
+</html>
