@@ -2,3 +2,11 @@
 __pycache__/
 *.pyc
 .env
+.env.*
+*.env
+*.pem
+*.key
+.claude/settings.local.json
+data/*
+!data/statement.csv
+!data/statement_categorized.csv
